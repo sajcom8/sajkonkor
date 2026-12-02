@@ -41,6 +41,9 @@ class StudyWidget : AppWidgetProvider() {
             val done = Store.isDone(c)
             v.setTextViewText(R.id.streak, "🔥 ${Store.streak(c)} روز")
             v.setTextViewText(R.id.msg, Store.message(c))
+            val line = Programs.widgetLine(c)
+            v.setTextViewText(R.id.exam, line)
+            v.setViewVisibility(R.id.exam, if (line.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE)
             val today = LocalDate.now()
             for (k in 0..6) {
                 val d = today.minusDays((6 - k).toLong())

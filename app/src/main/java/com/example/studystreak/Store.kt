@@ -24,4 +24,9 @@ object Store {
     }
 
     fun message(c: Context): String = Messages.pick(c)
+
+    fun programOn(c: Context, prog: Int) = p(c).getBoolean("prog$prog", true)
+    fun setProgram(c: Context, prog: Int, on: Boolean) = p(c).edit().putBoolean("prog$prog", on).apply()
+    fun lastExamKey(c: Context): String = p(c).getString("lastExam", "") ?: ""
+    fun setLastExamKey(c: Context, k: String) = p(c).edit().putString("lastExam", k).apply()
 }
