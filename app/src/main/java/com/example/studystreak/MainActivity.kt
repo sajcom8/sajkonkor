@@ -1,6 +1,14 @@
 package com.example.studystreak
 
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.text.InputType
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.RadioButton
+import android.widget.RadioGroup
+import android.widget.Toast
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
@@ -64,7 +72,17 @@ class MainActivity : Activity() {
             PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.HOURS).build())
     }
 
-    override fun onResume() { super.onResume(); render() }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); intent = i }
+
+    override fun onResume() {
+        super.onResume()
+        render()
+        intent?.getStringExtra("askKey")?.let { key ->
+            intent.removeExtra("askKey")
+            getSystemService(android.app.NotificationManager::class.java).cancel(3)
+            ExamData.ALL.find { it.key == key }?.let { showResultDialog(it, true) }
+        }
+    }
 
     private fun prep(d: Long) = when {
         d == 0L -> "نفس عمیق، مدیریت زمان، اول سؤال‌های راحت 💪"
@@ -78,6 +96,20 @@ class MainActivity : Activity() {
         root.removeAllViews()
         val today = LocalDate.now()
         val done = Store.isDone(this)
+
+        // عنوان و لوگو
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) }
+        }
+        titleRow.addView(ImageView(this).apply {
+            setImageResource(R.mipmap.ic_launcher_round); layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        })
+        val tcol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        tcol.addView(tv("کنکوریار", 22f, Color.WHITE, true))
+        tcol.addView(tv("همیار تو تا قبولی 🔥", 12f, 0xFF9AA5D6.toInt()))
+        titleRow.addView(tcol, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12) })
+        root.addView(titleRow)
 
         // کارت زنجیره
         val h = box(grad(0xFF1B4FD8.toInt(), 0xFF0A1F8F.toInt()), 20)
@@ -111,6 +143,8 @@ class MainActivity : Activity() {
             b.addView(bar)
             root.addView(b)
         }
+
+        performanceCard()
 
         // آزمون بعدی
         Programs.next(this)?.let { (e, d) ->
@@ -154,10 +188,99 @@ class MainActivity : Activity() {
         val list = Programs.upcoming(tab)
         if (list.isEmpty()) root.addView(tv("آزمونی باقی نمونده 🎉", 15f).apply { setPadding(0, dp(16), 0, 0) })
         list.forEachIndexed { idx, e ->
-            val key = "${e.program}-${e.date}"
+            val key = e.key
             if (idx == 0 && autoOpened.add(tab)) open.add(key)
             root.addView(examCard(e, key))
         }
+        val past = Programs.past(tab)
+        if (past.isNotEmpty()) {
+            root.addView(tv("📚 آزمون‌های برگزارشده (ثبت و ویرایش نتیجه)", 14f, 0xFFDDE3FF.toInt(), true).apply { setPadding(dp(4), dp(12), 0, dp(8)) })
+            past.forEach { root.addView(examCard(it, it.key)) }
+        }
+    }
+
+    private fun statusText(r: ExamResult?) = when {
+        r == null -> "📝 نتیجه ثبت نشده"
+        !r.attended -> "❌ شرکت نکردم"
+        r.score == null -> "✅ شرکت کردم"
+        else -> "✅ ${Programs.fa(Programs.fmt(r.score))}٪"
+    }
+
+    private fun performanceCard() {
+        val rec = Perf.recorded(this)
+        val inten = Perf.intensity(this)
+        val b = box(bg(CARD), 16)
+        b.addView(tv("📊 کارنامه‌ی من", 15f, Color.WHITE, true))
+        if (rec.isEmpty()) {
+            b.addView(tv("بعد از اولین آزمون، نتیجه‌ات رو توی کارت همون آزمون ثبت کن تا پیام‌ها و شدت یادآوری‌ها با عملکردت تنظیم بشن.", 12f, 0xFF9AA5D6.toInt()).apply { setPadding(0, dp(6), 0, 0) })
+        } else {
+            val att = rec.count { it.second.attended }
+            val avg = Perf.average(this)
+            b.addView(tv("شرکت در ${Programs.fa(att)} از ${Programs.fa(rec.size)} آزمون" + (avg?.let { " · میانگین ${Programs.fa(Programs.fmt(it))}٪" } ?: ""), 12f, 0xFFDDE3FF.toInt()).apply { setPadding(0, dp(4), 0, dp(8)) })
+            val bars = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.BOTTOM
+                layoutParams = LinearLayout.LayoutParams(-1, dp(96))
+            }
+            rec.takeLast(8).forEach { (_, r) ->
+                val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }
+                val lvl = Perf.levelOf(r)
+                val h = if (!r.attended || r.score == null) dp(8) else dp((r.score.coerceIn(0f, 100f) * 0.6f).toInt() + 6)
+                col.addView(tv(if (!r.attended) "✖" else r.score?.let { Programs.fa(Programs.fmt(it)) } ?: "؟", 10f, Color.WHITE).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER })
+                col.addView(View(this).apply { background = bg(Perf.levelColor(lvl), 6); layoutParams = LinearLayout.LayoutParams(dp(18), h).apply { topMargin = dp(2) } })
+                bars.addView(col, LinearLayout.LayoutParams(0, -1, 1f))
+            }
+            b.addView(bars)
+        }
+        b.addView(tv("شدت یادآوری: ${Perf.intensityLabel(inten)} — ${Perf.reason(this)}", 12f, 0xFFFFE082.toInt()).apply { setPadding(0, dp(10), 0, 0) })
+        root.addView(b)
+    }
+
+    private fun norm(t: String) = t.map { if (it in '۰'..'۹') '0' + (it - '۰') else if (it == '٫' || it == '،' || it == ',') '.' else if (it == '−') '-' else it }.joinToString("").trim()
+
+    private fun showResultDialog(e: Exam, presetYes: Boolean = false) {
+        val cur = Store.result(this, e.key)
+        val lay = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(22), dp(10), dp(22), 0); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        val group = RadioGroup(this)
+        val yes = RadioButton(this).apply { text = "✅ شرکت کردم"; id = 101 }
+        val no = RadioButton(this).apply { text = "❌ شرکت نکردم"; id = 102 }
+        group.addView(yes); group.addView(no)
+        val input = EditText(this).apply {
+            hint = "درصد کل آزمون (مثلاً 42.5 یا -5)"; inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
+            cur?.score?.let { setText(Programs.fmt(it)) }
+        }
+        lay.addView(group); lay.addView(input)
+        group.setOnCheckedChangeListener { _, id -> input.visibility = if (id == 101) View.VISIBLE else View.GONE }
+        when {
+            cur != null && !cur.attended -> no.isChecked = true
+            cur != null || presetYes -> yes.isChecked = true
+        }
+        input.visibility = if (yes.isChecked) View.VISIBLE else View.GONE
+        val dlg = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle("نتیجه‌ی ${Programs.NAMES[e.program]} ${e.label}")
+            .setView(lay)
+            .setPositiveButton("ذخیره", null)
+            .setNegativeButton("انصراف", null)
+        if (cur != null) dlg.setNeutralButton("پاک کردن") { _, _ -> Store.clearResult(this, e.key); render(); StudyWidget.refresh(this) }
+        val d = dlg.create()
+        d.setOnShowListener {
+            d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                when (group.checkedRadioButtonId) {
+                    101 -> {
+                        val txt = norm(input.text.toString())
+                        val sc = if (txt.isEmpty()) null else txt.toFloatOrNull()
+                        if (txt.isNotEmpty() && (sc == null || sc < -34f || sc > 100f)) { input.error = "یه عدد بین -۳۴ تا ۱۰۰ وارد کن"; return@setOnClickListener }
+                        Store.setResult(this, e.key, true, sc)
+                    }
+                    102 -> Store.setResult(this, e.key, false, null)
+                    else -> { Toast.makeText(this, "اول شرکت کردی یا نه رو انتخاب کن", Toast.LENGTH_SHORT).show(); return@setOnClickListener }
+                }
+                d.dismiss()
+                val saved = Store.result(this, e.key)!!
+                render(); StudyWidget.refresh(this)
+                Toast.makeText(this, Messages.reaction(this, e, saved), Toast.LENGTH_LONG).show()
+            }
+        }
+        d.show()
     }
 
     private fun examCard(e: Exam, key: String): View {
@@ -181,6 +304,19 @@ class MainActivity : Activity() {
         top.addView(arrow)
         card.addView(top)
 
+        if (d <= 0) {
+            val r = Store.result(this, e.key)
+            val srow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(10), 0, 0) }
+            val chipCol = if (r == null) 0xFFFFB300.toInt() else Perf.levelColor(Perf.levelOf(r))
+            srow.addView(tv(statusText(r), 13f, Color.WHITE, true).apply { background = bg(chipCol and 0x00FFFFFF or 0x55000000, 12); setPadding(dp(10), dp(6), dp(10), dp(6)) })
+            srow.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+            srow.addView(Button(this).apply {
+                text = if (r == null) "ثبت نتیجه" else "ویرایش"; textSize = 12f; setTextColor(Color.WHITE)
+                background = bg(col, 12); setPadding(dp(14), 0, dp(14), 0); minHeight = 0; minimumHeight = dp(34)
+                setOnClickListener { showResultDialog(e) }
+            })
+            card.addView(srow)
+        }
         val details = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, 0) }
         e.items.forEach { (s, content) ->
             val r = LinearLayout(this).apply {

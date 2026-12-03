@@ -32,7 +32,14 @@ object Programs {
 
     fun daysLeft(e: Exam): Long = ChronoUnit.DAYS.between(LocalDate.now(), e.date)
 
-    fun when_(d: Long) = when (d) { 0L -> "امروز"; 1L -> "فردا"; else -> "${fa(d)} روز دیگه" }
+    fun when_(d: Long) = when {
+        d == 0L -> "امروز"; d == 1L -> "فردا"; d > 1 -> "${fa(d)} روز دیگه"
+        d == -1L -> "دیروز"; else -> "${fa(-d)} روز پیش"
+    }
+
+    fun fmt(f: Float): String = if (f == f.toInt().toFloat()) f.toInt().toString() else String.format(java.util.Locale.US, "%.1f", f)
+
+    fun past(p: Int): List<Exam> = ExamData.ALL.filter { it.program == p && daysLeft(it) < 0 }.sortedByDescending { it.date }
 
     fun upcoming(p: Int): List<Exam> = ExamData.ALL.filter { it.program == p && daysLeft(it) >= 0 }.sortedBy { it.date }
 

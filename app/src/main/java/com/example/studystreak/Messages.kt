@@ -218,12 +218,111 @@ object Messages {
         "آزمون یه تمرینه، نه قضاوت 🎯 فقط بهترین نسخه‌ی امروزت رو بیار"
     )
 
+    private val RESULT_ABSENT = listOf(
+        "تو {q} شرکت نکردی 😕 اشکالی نداره، ولی سؤال‌هاش رو حتماً حل کن تا جا نمونی 📚",
+        "غیبت تو {q} یعنی یه فرصت سنجش از دست رفت ⚠️ آزمون بعدی رو از دست نده!",
+        "جدی؟ {q} رو نیومدی 🙄 قول بده آزمون بعدی هستی",
+        "یه آزمون رفت، ولی کنکور هنوز مونده 💪 برگرد توی مسیر",
+        "{q} رو از دست دادی؛ پس نمونه سؤال‌هاش رو بگیر و تو خونه بزن ✍️",
+        "نبودن تو آزمون یعنی بی‌خبر موندن از جایگاهت 🧭 دفعه‌ی بعد حتماً شرکت کن",
+        "هر آزمون یه آینه‌ست 🪞 نذار یه بار دیگه ازش جا بمونی"
+    )
+
+    private val RESULT_LOW = listOf(
+        "{p}٪ توی {q}؟ 😮 ناامید نشو، همین نقطه‌ی شروع پیشرفتته",
+        "درصدت پایین بود، ولی الان دقیقاً می‌دونی کجا ضعف داری 🎯 اشتباهات رو مرور کن",
+        "آزمون یعنی تشخیص، نه قضاوت 🩺 {p}٪ رو تحلیل کن و قوی‌تر برگرد",
+        "جدی بگیر! {p}٪ یعنی این هفته باید دو برابر تلاش کنی 🔥 ولی تو می‌تونی",
+        "سه تا مبحث ضعیفت رو از {q} پیدا کن و همین امروز یه دور بخونشون 📖",
+        "افت و خیز طبیعیه 🌊 مهم اینه که از {p}٪ بالاتر بری"
+    )
+
+    private val RESULT_MID = listOf(
+        "{p}٪ توی {q}؛ نصف راهی 💪 با یه کم تلاش بیشتر از این رد می‌شی",
+        "نتیجه‌ی متوسط، ولی پتانسیل بالا ✨ سؤال‌های غلط {q} رو دوباره حل کن",
+        "{p}٪ یعنی تا هدفت فاصله داری، ولی پر شدنیه 🎯 جلو برو",
+        "روزی ۲ ساعت تست اضافه کن 📈 درصدت خیلی زود جابه‌جا می‌شه",
+        "{q} رو تحلیل کردی؟ 🔍 هر سؤال غلط یه درصد رایگانه"
+    )
+
+    private val RESULT_GOOD = listOf(
+        "{p}٪ توی {q}! 👏 خیلی خوبه، حالا مباحث کم‌درصدت رو ببند",
+        "آفرین! درصدت داره بالا می‌ره 📈 همین ریتم رو نگه دار",
+        "{p}٪ یعنی تو مسیر درستی 🛣️ ولی کنکور آخرش رو می‌خواد، ادامه بده",
+        "نتیجه‌ی خوبی بود 😎 فقط مراقب غرور باش و هر روز بخون",
+        "با {p}٪ اون صندلی دانشگاه داره نزدیک‌تر می‌شه 🎓"
+    )
+
+    private val RESULT_GREAT = listOf(
+        "{p}٪ توی {q}!!! 🏆 وااای! تو داری می‌درخشی",
+        "با این درصد ({p}٪) دیگه باید به رتبه‌های برتر فکر کنی 🥇 ادامه بده",
+        "{p}٪؟! 🎉 دمت گرم قهرمان! حالا ثباتت رو حفظ کن",
+        "عالی بودی ✨ مباحث غلط‌هات رو پاک کن تا بشه ۱۰۰",
+        "این نتیجه نشونه‌ی ثباته 🔥 ازت راضیم، ولی تنبلی نکن"
+    )
+
+    private val RESULT_UP = listOf(
+        "نسبت به آزمون قبل پیشرفت کردی 📈 این همون مسیره!",
+        "پله‌پله داری بالا می‌ری 🪜 تلاشت جواب داده",
+        "آفرین! درصدت بالاتر از دفعه‌ی قبله 🚀 ادامه بده"
+    )
+
+    private val RESULT_DOWN = listOf(
+        "درصدت نسبت به آزمون قبل افت کرده 📉 دلیلش رو پیدا کن، نه اینکه خودت رو سرزنش کنی",
+        "از دفعه‌ی قبل کمتر شد ⚠️ مباحث همین آزمون رو دوباره ببین",
+        "افت موقتیه 🌱 با تحلیل سؤال‌ها آزمون بعدی جبران می‌شه"
+    )
+
+    private val PENDING = listOf(
+        "آزمون {z} تموم شد 🎉 هنوز نتیجه‌ات رو ثبت نکردی! شرکت کردی؟",
+        "درصد {z} چند شد؟ 📝 تو اپ ثبتش کن تا بتونم بهتر کمکت کنم",
+        "ثبت نتیجه‌ی آزمون = شناخت نقطه‌ضعف 🔍 فقط ۱۰ ثانیه وقت بذار",
+        "{z} رو شرکت کردی یا نه؟ ✋ بگو تا پیام‌هام رو متناسب کنم"
+    )
+
+    private val ASK = listOf(
+        "آزمون {x} تموم شد 🎉 شرکت کردی؟ درصدت چند شد؟",
+        "خسته نباشی! {x} رو دادی؟ 📝 نتیجه‌ات رو ثبت کن",
+        "وقت نتیجه‌ست ⏱️ توی {x} چند درصد زدی؟",
+        "هنوز نتیجه‌ی {x} رو نگفتی 👀 دو ثانیه وقت بذار",
+        "برای اینکه یادآوری‌ها دقیق بشن، بگو {x} چی شد 🎯"
+    )
+
+    private val ASK_LATE = listOf(
+        "چند روز گذشته و هنوز نتیجه‌ی {x} ثبت نشده 🙄",
+        "نتیجه‌ی {x} هنوز ثبت نشده! ⚠️ شرکت کردی؟",
+        "غیبت یا درصد؟ ❓ بگو {x} چی شد"
+    )
+
+    private val STRICT = listOf(
+        "وضعیت کارنامه‌ات هشدار می‌ده ⚠️ امروز دو برابر همیشه بخون",
+        "الان وقت جبرانه 🔥 یه ساعت بیشتر از برنامه‌ات بخون",
+        "ضعف‌ها خودشون نمی‌رن 🧱 امروز یه مبحث ضعیفت رو بکوب",
+        "بدون بهونه، بدون تعلل ⛔ کتاب رو باز کن"
+    )
+
+    private val RELAXED = listOf(
+        "نتایجت عالیه 😎 ولی تداوم یادت نره، امروز هم یه جلسه",
+        "خوب پیش می‌ری 🌟 با همون ریتم ادامه بده",
+        "افتخار می‌کنم بهت 🏅 فقط بی‌وقفه ادامه بده"
+    )
+
     private val TITLES = listOf(
         "زنجیره‌ی درس 🔥", "کنکور منتظره ⏳", "وقت درسه 📚", "هی قهرمان! 🏆",
         "آینده‌ات صدا می‌زنه 🎓", "یه قدم تا هدف 🎯", "نذار زنجیره بپره 🔗"
     )
 
     private fun rnd(salt: Int, hour: Int) = Random(LocalDate.now().toEpochDay() * 24 + hour + salt)
+
+    private fun levelPool(l: Perf.Level) = when (l) {
+        Perf.Level.ABSENT -> RESULT_ABSENT
+        Perf.Level.LOW -> RESULT_LOW
+        Perf.Level.MID -> RESULT_MID
+        Perf.Level.GOOD -> RESULT_GOOD
+        Perf.Level.GREAT -> RESULT_GREAT
+    }
+
+    private fun name(e: Exam) = "«${Programs.NAMES[e.program]} ${e.label}»"
 
     fun pick(c: Context, hour: Int = LocalTime.now().hour): String {
         val n = Store.streak(c)
@@ -249,12 +348,56 @@ object Messages {
                 else -> pool
             }
         }
-        val x = ex?.first?.let { "«${Programs.NAMES[it.program]} ${it.label}»" } ?: ""
+        // اثر نتیجه‌ی آزمون‌ها روی لحن پیام‌ها
+        val snap = Perf.last(c)?.takeIf { it.daysAgo in 0..6 }
+        val pend = Perf.pending(c)
+        if (snap != null) {
+            val lp = levelPool(snap.level)
+            pool = pool + lp + lp
+            if (snap.trend > 0) pool = pool + RESULT_UP
+            if (snap.trend < 0) pool = pool + RESULT_DOWN
+        }
+        if (pend != null) pool = pool + PENDING + PENDING
+        if (!done && e != 0L) {
+            when (Perf.intensity(c)) {
+                2 -> pool = pool + STRICT + STRICT
+                0 -> pool = pool + RELAXED
+            }
+        }
+        val x = ex?.first?.let { name(it) } ?: ""
+        val q = snap?.let { name(it.exam) } ?: ""
+        val p = snap?.result?.score?.let { Programs.fmt(it) } ?: ""
+        val z = pend?.let { name(it) } ?: ""
         val k = ChronoUnit.DAYS.between(LocalDate.now(), KONKOOR_DATE)
-        val usable = pool.filter { (k > 0 || !it.contains("{k}")) && (ex != null || !it.contains("{x}")) }
+        val usable = pool.filter {
+            (k > 0 || !it.contains("{k}")) && (ex != null || !it.contains("{x}")) &&
+                (p.isNotEmpty() || !it.contains("{p}")) && (pend != null || !it.contains("{z}"))
+        }
         return usable[rnd(0, hour).nextInt(usable.size)]
             .replace("{n}", n.toString()).replace("{k}", k.toString())
             .replace("{x}", x).replace("{e}", e.toString())
+            .replace("{q}", q).replace("{p}", p).replace("{z}", z)
+    }
+
+    /** پیام فوری بعد از ثبت نتیجه */
+    fun reaction(c: Context, e: Exam, r: ExamResult): String {
+        val lvl = Perf.levelOf(r)
+        var pool = levelPool(lvl)
+        val snap = Perf.last(c)
+        if (snap != null && snap.exam.key == e.key) {
+            if (snap.trend > 0) pool = pool + RESULT_UP
+            if (snap.trend < 0) pool = pool + RESULT_DOWN
+        }
+        val p = r.score?.let { Programs.fmt(it) } ?: ""
+        val usable = pool.filter { p.isNotEmpty() || !it.contains("{p}") }
+        return usable[Random(System.nanoTime()).nextInt(usable.size)]
+            .replace("{q}", name(e)).replace("{p}", p)
+    }
+
+    /** متن نوتیف «شرکت کردی؟» */
+    fun ask(e: Exam, late: Boolean): String {
+        val pool = if (late) ASK_LATE else ASK
+        return pool[Random(System.nanoTime()).nextInt(pool.size)].replace("{x}", name(e))
     }
 
     fun title(hour: Int = LocalTime.now().hour): String = TITLES[rnd(7, hour).nextInt(TITLES.size)]
