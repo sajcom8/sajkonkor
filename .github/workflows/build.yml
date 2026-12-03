@@ -1,8 +1,7 @@
-name: Build APK
+name: Build Konkooryar APK
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,14 +17,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build signed release APK
+        run: gradle assembleRelease --no-daemon
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk Konkooryar-v${{ github.run_number }}.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: StudyStreak-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish release (only on tags like v1.0)
-        if: startsWith(github.ref, 'refs/tags/v')
+          name: Konkooryar-apk
+          path: Konkooryar-v${{ github.run_number }}.apk
+      - name: Publish GitHub Release (APK قابل دانلود از گوشی)
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v${{ github.run_number }}
+          name: کنکوریار v${{ github.run_number }}
+          files: Konkooryar-v${{ github.run_number }}.apk
